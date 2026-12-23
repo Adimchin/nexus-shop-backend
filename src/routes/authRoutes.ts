@@ -9,7 +9,8 @@ authRouter.post('/signup', signupHandler)
 authRouter.post('/resend', resendEmailHandler)
 authRouter.post('/verify', verifyEmailCode)
 authRouter.post('/login', login)
-authRouter.post('/logout', login)
+// No logout route here on purpose: the jwt cookie is set and cleared by
+// Next.js (lib/authActions.ts), so the backend has no cookie to clear.
 authRouter.get('/user', authMiddleware, getUserHandler);
 authRouter.get('/user/admin', authMiddleware, authorizationMiddleware, getAdminUserHandler)
 

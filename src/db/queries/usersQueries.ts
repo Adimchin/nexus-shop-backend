@@ -1,8 +1,12 @@
 import { db } from "../db.js";
 
+// Columns that are safe to send back to the client. Never SELECT * from
+// users: that includes the password hash.
+const SAFE_USER_COLUMNS = "id, name, email, country, role, is_verified, created_at, updated_at";
+
 const checkUserRegistered = async (email: string) => {
   const sql = `
-    SELECT * 
+    SELECT ${SAFE_USER_COLUMNS}
     FROM users
     WHERE email = $1
     `;
@@ -67,7 +71,7 @@ const createUser = async (
 
 const getVerifiedUserByEmail = async (email: string) => {
   const sql = `
-  SELECT *
+  SELECT ${SAFE_USER_COLUMNS}
   FROM users
   WHERE is_verified AND email = $1
     `;
@@ -96,7 +100,7 @@ const getVerifiedUserByEmail = async (email: string) => {
 
 const getVerifiedUserById = async (id: string) => {
   const sql = `
-  SELECT *
+  SELECT ${SAFE_USER_COLUMNS}
   FROM users
   WHERE is_verified AND id = $1
     `;
@@ -122,4 +126,23 @@ const getVerifiedUserById = async (id: string) => {
     };
   }
 };
-export { checkUserRegistered, createUser, getVerifiedUserByEmail, getVerifiedUserById };
+// Internal only: login needs the hash to compare passwords. Never return
+// the result of this query in a response.
+const getPasswordHashByEmail = async (email: string) => {
+  try {
+    const result = await db.query(
+      `SELECT password FROM users WHERE email = $1`,
+      [email],
+    );
+    return { passwordHash: result.rows[0]?.password as string | undefined };
+  } catch (err) {
+    console.error(err);
+    return {
+      error: {
+        message: err instanceof Error ? err.message : "An error occured on the database",
+      },
+    };
+  }
+};
+
+export { checkUserRegistered, createUser, getVerifiedUserByEmail, getVerifiedUserById, getPasswordHashByEmail };
