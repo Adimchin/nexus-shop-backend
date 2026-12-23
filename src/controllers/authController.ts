@@ -17,7 +17,7 @@ import {
   sendVerificationEmail,
 } from "../utils/emailVerification.js";
 import "dotenv/config";
-import { generateAuthTokenAndCookie } from "../utils/generateAuthToken.js";
+import { generateAuthToken } from "../utils/generateAuthToken.js";
 
 const signupHandler = async (req: Request, res: Response) => {
   const body = req.body;
@@ -399,7 +399,7 @@ const login = async (req: Request, res: Response) => {
   }
 
   //generate jwt token
-  const token = generateAuthTokenAndCookie(user.id, res, body.remember);
+  const token = generateAuthToken(user.id, body.remember);
 
   // The token is returned so the Next.js server action can store it in an
   // httpOnly cookie. Never log it.
@@ -455,15 +455,4 @@ const login = async (req: Request, res: Response) => {
   })
  }
 
-const logout = async (_req: Request, res: Response) => {
-  res.clearCookie("jwt", {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-  });
-  res.json({
-    status: "success",
-    message: "user logged out successfully",
-  });
-};
-
-export { signupHandler, resendEmailHandler, verifyEmailCode, login, logout, getUserHandler, getAdminUserHandler };
+export { signupHandler, resendEmailHandler, verifyEmailCode, login, getUserHandler, getAdminUserHandler };
