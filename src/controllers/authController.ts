@@ -11,7 +11,7 @@ import {
   updateUserEmailVerificationStatus,
 } from "../db/queries/email_verification_queries.js";
 import bcrypt from "bcrypt";
-import { createUser } from "../db/queries/usersQueries.js";
+import { createUser, getPasswordHashByEmail } from "../db/queries/usersQueries.js";
 import {
   generateCode,
   sendVerificationEmail,
@@ -45,7 +45,7 @@ const signupHandler = async (req: Request, res: Response) => {
     }
 
     if (verifiedUser) {
-      res.status(404).json({
+      res.status(409).json({
         error: {
           message: "user already exists, please login",
         },
@@ -379,10 +379,15 @@ const login = async (req: Request, res: Response) => {
   }
 
   // compare password with hashed password in the database
-  const isPasswordValid = await bcrypt.compare(
-    body.password,
-    user.password,
-  );
+  const { passwordHash, error: passwordError } = await getPasswordHashByEmail(body.email);
+
+  if (passwordError || !passwordHash) {
+    return res.status(500).json({
+      error: { message: "An unexpected error occured" },
+    });
+  }
+
+  const isPasswordValid = await bcrypt.compare(body.password, passwordHash);
 
   if (!isPasswordValid) {
     res.status(400).json({
@@ -396,9 +401,8 @@ const login = async (req: Request, res: Response) => {
   //generate jwt token
   const token = generateAuthTokenAndCookie(user.id, res, body.remember);
 
-  console.log('token', token)
-
-  console.log('log in sucess')
+  // The token is returned so the Next.js server action can store it in an
+  // httpOnly cookie. Never log it.
   res.json({
     status: "success",
     message: "user logged in successfully",
@@ -451,4 +455,15 @@ const login = async (req: Request, res: Response) => {
   })
  }
 
-export { signupHandler, resendEmailHandler, verifyEmailCode, login, getUserHandler, getAdminUserHandler };
+const logout = async (_req: Request, res: Response) => {
+  res.clearCookie("jwt", {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+  });
+  res.json({
+    status: "success",
+    message: "user logged out successfully",
+  });
+};
+
+export { signupHandler, resendEmailHandler, verifyEmailCode, login, logout, getUserHandler, getAdminUserHandler };
