@@ -1,0 +1,2 @@
+ALTER TABLE categories
+ALTER COLUMN img_url TYPE TEXT;
