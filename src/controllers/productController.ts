@@ -2,9 +2,9 @@ import type { Request, Response } from "express";
 import { getProducts, addProduct, getProduct, deleteProduct, updateProduct, getRecentProducts } from "../db/queries/productQueries.js";
 
 const getProductsHandler = async (req: Request, res: Response) => {
-  const { category, search, sort, offset } = req.query;
+  const { category, search, sort, offset, featured, limit } = req.query;
 
-  console.log(typeof category, typeof search, typeof sort, typeof offset);
+
 
   // get filtered products
   const { error, data, count } = await getProducts(
@@ -12,6 +12,8 @@ const getProductsHandler = async (req: Request, res: Response) => {
     String(sort),
     String(category ?? "All"),
     String(offset ?? 0),
+    String(featured ?? false),
+    String(limit ?? 5),
   );
 
   if (error) {
@@ -34,7 +36,7 @@ const addProductHandler = async (req: Request, res: Response) => {
   const { error, product } = await addProduct(productBody);
 
   if (error) {
-    console.log("error", error);
+    
     return res.status(400).json({ error });
   }
 
@@ -123,9 +125,9 @@ const getProductHandler = async (req: Request, res: Response) => {
 }
 
 const getRecentProductsHandler = async (req: Request, res: Response) => {
-
+const {offset, limit} = req.query;
   // get recent products
-  const { products, error } = await getRecentProducts();
+  const { products, error } = await getRecentProducts(String(offset ?? 0), String(limit ?? 5));
 
   if (error) {
     return res.status(404).json({
@@ -138,7 +140,7 @@ const getRecentProductsHandler = async (req: Request, res: Response) => {
   res.json({
     status: 'success',
     data: products,
-    count: products[0].count
+    count: products[0]?.count ?? 0
   })
 }
 
