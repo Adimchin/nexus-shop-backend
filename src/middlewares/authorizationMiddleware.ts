@@ -8,7 +8,7 @@ export const authorizationMiddleware = async (
   const user = req.user;
 
   if(!user){
-   return res.status(404).json({
+   return res.status(401).json({
       error: {
         message: 'user does not exist or is not authorized'
       }
@@ -16,7 +16,7 @@ export const authorizationMiddleware = async (
   };
 
   if (user?.role != 'admin' ){
-    return res.status(401).json({
+    return res.status(403).json({
       error: {
         message: 'user does not exist or is not authorized'
       }
