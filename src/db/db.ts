@@ -1,8 +1,13 @@
-import 'dotenv/config.js'
-import {Pool} from 'pg'
+import 'dotenv/config'
+import { Pool } from 'pg'
 
+const isProd = process.env.NODE_ENV === 'production'
+const connectionString = isProd
+  ? process.env.DATABASE_PROD_URL
+  : process.env.DATABASE_DEV_URL
 
-// create postgres client
-export const db = new Pool({
-  connectionString: process.env.DATABASE_URL,
-});
+if (!connectionString) {
+  throw new Error(`Missing ${isProd ? 'DATABASE_PROD_URL' : 'DATABASE_DEV_URL'}`)
+}
+
+export const db = new Pool({ connectionString })
