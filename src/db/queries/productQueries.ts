@@ -233,7 +233,7 @@ const getRecentProducts = async (offset?: string, limit?: string) => {
   FROM categories AS c
   INNER JOIN products AS p
   ON p.category_id = c.id
-  WHERE p.created_at >= NOW() - INTERVAL '7 days'
+  WHERE p.created_at >= NOW() - INTERVAL '24 days'
   ORDER BY p.created_at DESC
   LIMIT $1 OFFSET $2
   
