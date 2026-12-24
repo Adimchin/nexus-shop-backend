@@ -2,6 +2,9 @@
 
 REST API for **Nexus Shop**, a full-stack e-commerce app with inventory management. The frontend lives in [nexus-shop-frontend](https://github.com/Adimchin/nexus-shop-frontend).
 
+**Live API:** https://nexus-shop-backend-production.up.railway.app  
+**Live storefront:** https://nexus-shop-frontend.vercel.app/
+
 ## Features
 
 - Auth: sign up with email verification (hashed codes, expiry, resend), login issuing a JWT, admin authorization middleware
@@ -32,13 +35,14 @@ npm run dev
 
 The API listens on http://localhost:5001 (or `$PORT`). `GET /` is a health check.
 
-You need a Postgres database: create one, set `DATABASE_URL`, and run the SQL files in `src/db/migrations` in order. Seed scripts are in `src/db/seeds`.
+You need a Postgres database: create one, set `DATABASE_DEV_URL` (see below), and run the SQL files in `src/db/migrations` in order. Skip `0001_create_database.sql` if your host already created the database, and skip `0005_rename_column.sql` if `products.image` already exists (it does in the current `0002`). Seed scripts are in `src/db/seeds`.
 
 ### Environment variables
 
 | Variable | Required | Description |
 | --- | --- | --- |
-| `DATABASE_URL` | Yes | Postgres connection string |
+| `DATABASE_DEV_URL` | Yes (local) | Postgres connection string used when `NODE_ENV` is not `production` |
+| `DATABASE_PROD_URL` | Yes (production) | Postgres connection string used when `NODE_ENV=production` (e.g. Neon pooled connection string) |
 | `JWT_SECRET` | Yes | Secret for signing JWTs — long random string in production |
 | `RESEND_API_KEY` | Yes | Resend API key for verification emails |
 | `CLIENT_URL` | In production | Frontend origin allowed by CORS. Defaults to `http://localhost:3000` |
@@ -92,11 +96,13 @@ src/
 
 ## Deployment
 
-Works on Render, Railway, Fly.io, or any Node host with a Postgres database:
+Live deployment: API on **Railway** (https://nexus-shop-backend-production.up.railway.app), Postgres on **Neon**, frontend on Vercel.
 
-1. Provision Postgres and run the migrations in `src/db/migrations` in order
+To deploy your own copy on Railway, Render, Fly.io, or any Node host:
+
+1. Provision Postgres (e.g. Neon) and run the migrations in `src/db/migrations` in order, skipping `0001` if the database already exists and `0005` if `products.image` already exists
 2. Build command: `npm install && npm run build`, start command: `npm start`
-3. Set `DATABASE_URL`, `JWT_SECRET`, `RESEND_API_KEY`, `NODE_ENV=production`, and `CLIENT_URL` to the deployed frontend URL
+3. Set `DATABASE_PROD_URL`, `JWT_SECRET`, `RESEND_API_KEY`, `NODE_ENV=production`, and `CLIENT_URL` to the deployed frontend origin
 4. Point the frontend's `NEXT_PUBLIC_API_URL` at this API's public URL
 
 ## Status / roadmap
