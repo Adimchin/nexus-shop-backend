@@ -37,7 +37,7 @@ const getCategories = async (offset: string, limit: string) => {
 const deleteCategory = async (category_id: string) => {
    const sql = `
    DELETE FROM categories 
-   WHERE category = $1
+   WHERE id = $1
    `;
 
     try {
@@ -65,6 +65,7 @@ const createCategory = async (body: {name: string, img_url: string, description:
    const sql = `
   INSERT INTO categories(name, img_url, description)
   VALUES($1, $2, $3)
+  RETURNING *
    `;
 
     try {
@@ -117,4 +118,63 @@ const getCategoryByName = async (name: string) => {
     };
   }
 }
-export {getCategories, deleteCategory, createCategory, getCategoryByName}
+const getCategoryById = async (id: string) => {
+   const sql = `
+ SELECT *
+ FROM categories
+ WHERE id = $1
+   `;
+
+    try {
+  const result = await db.query(sql, [id]);
+  return {category: result.rows[0]}
+  } catch (err) {
+    if (err instanceof Error) {
+      console.error(err);
+      return {
+        error: {
+          message: err.message,
+        },
+      };
+    }
+
+    console.log("An error occured in the database");
+    return {
+      error: {
+        message: "An error occured in the database",
+      },
+    };
+  }
+}
+
+const updateCategory = async (id: string, body: {name: string, img_url: string, description: string}) => {
+   const sql = `
+  UPDATE categories
+  SET name = $1, img_url = $2, description = $3
+  WHERE id = $4
+  RETURNING *
+   `;
+
+    try {
+  const result = await db.query(sql, [body.name, body.img_url, body.description, id]);
+  return {category: result.rows[0]}
+  } catch (err) {
+    if (err instanceof Error) {
+      console.error(err);
+      return {
+        error: {
+          message: err.message,
+        },
+      };
+    }
+
+    console.log("An error occured in the database");
+    return {
+      error: {
+        message: "An error occured in the database",
+      },
+    };
+  }
+}
+
+export {getCategories, deleteCategory, createCategory, getCategoryByName, getCategoryById, updateCategory}

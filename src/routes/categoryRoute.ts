@@ -1,5 +1,5 @@
 import express from "express"
-import { createCategoryHandler, deleteCategoryHandler, getCategoriesHandler } from "../controllers/categoryController.js";
+import { createCategoryHandler, deleteCategoryHandler, getCategoriesHandler, getCategoryHandler, updateCategoryHandler } from "../controllers/categoryController.js";
 import { authMiddleware } from "../middlewares/authMiddleware.js";
 import { authorizationMiddleware } from "../middlewares/authorizationMiddleware.js";
 
@@ -12,6 +12,8 @@ categoryRouter.get('/', getCategoriesHandler);
 categoryRouter.use(authMiddleware, authorizationMiddleware)
 
 categoryRouter.post('/',createCategoryHandler);
-categoryRouter.delete('/:category', deleteCategoryHandler);
+categoryRouter.get('/:id', getCategoryHandler);
+categoryRouter.put('/:id', updateCategoryHandler);
+categoryRouter.delete('/:id', deleteCategoryHandler);
 
 export default categoryRouter;
